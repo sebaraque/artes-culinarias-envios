@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Envíos · Artes Culinarias</title>
+<!-- La dirección del Apps Script, ya puesta: nadie tiene que escribirla.
+     El PIN NO va aquí a propósito: si fuera, el link de esta página
+     bastaría para ver los 11.501 números. -->
+<style>
+:root{--bg:#0f1b17;--card:#172420;--line:#2a3b35;--tx:#e8f0ec;--dim:#8fa69d;
+--verde:#25d366;--verde2:#1da851;--azul:#4a9eff;--mora:#5b43c9;--ambar:#f0b429;--rojo:#e05252}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;padding:14px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:17px;font-weight:700} h1 span{color:var(--verde)}
+.sub{color:var(--dim);font-size:13px;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.barra{height:8px;background:#0b120f;border-radius:99px;overflow:hidden;margin:11px 0 7px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--verde2),var(--verde));width:0;transition:width .3s}
+.nums{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.nums b{color:var(--tx);font-size:16px;font-variant-numeric:tabular-nums}
+label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:6px;font-weight:600}
+textarea,input{width:100%;background:#0b120f;color:var(--tx);border:1px solid var(--line);
+border-radius:8px;padding:11px;font:14px/1.55 inherit}
+textarea{min-height:140px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--verde)}
+.ayuda{font-size:12px;color:var(--dim);margin-top:7px}
+.ayuda code{background:#0b120f;padding:1px 5px;border-radius:4px;color:var(--ambar)}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:16px;text-align:center;color:var(--dim);font-size:13px;cursor:pointer}
+.drop:hover,.drop.on{border-color:var(--verde);color:var(--tx)}
+.drop img{max-height:110px;border-radius:6px;margin:8px auto 0;display:block}
+.ficha{background:linear-gradient(160deg,#1b2d26,#17241f)}
+.tel{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 12px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 9px;border-radius:99px;background:#0b120f;color:var(--dim);border:1px solid var(--line)}
+.tag.ciu{color:var(--azul);border-color:#24456b} .tag.ano{color:var(--ambar);border-color:#5c4612}
+.dijo{background:#0b120f;border-left:3px solid var(--line);border-radius:0 6px 6px 0;padding:9px 11px;font-size:13px;color:var(--dim);margin-bottom:14px;word-break:break-word}
+.previo{background:#0b120f;border:1px solid var(--line);border-radius:8px;padding:11px;font-size:13.5px;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto;margin-bottom:14px}
+.fila{display:flex;gap:9px;flex-wrap:wrap}
+button{font:600 14px inherit;border:0;border-radius:9px;padding:12px 17px;cursor:pointer;color:#fff;background:#223029;display:flex;align-items:center;gap:7px;justify-content:center}
+button:hover{filter:brightness(1.18)} button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:wait}
+button kbd{font:700 10px ui-monospace,monospace;background:rgba(0,0,0,.35);padding:2px 5px;border-radius:4px}
+.b1{background:var(--azul);flex:1} .b2{background:var(--mora)} .ok{background:var(--verde2);flex:1;font-size:15px}
+.gh{background:#223029;color:var(--dim)} .no{background:#3b2222;color:#e59b9b}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.mini{font-size:12px;color:var(--dim)} .mini a{color:var(--azul);cursor:pointer;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:var(--verde2);color:#fff;padding:11px 22px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;transition:.22s;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.45);z-index:9;max-width:88vw;text-align:center}
+.toast.v{transform:translateX(-50%) translateY(0);opacity:1} .toast.mal{background:var(--rojo)}
+.fin{text-align:center;padding:34px 16px} .fin h2{font-size:22px;color:var(--verde);margin-bottom:8px}
+select{background:#0b120f;color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:14px inherit}
+.tabla{width:100%;font-size:13px;border-collapse:collapse;margin-top:9px}
+.tabla td{padding:5px 0;border-bottom:1px solid var(--line)}
+.tabla td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.oculto{display:none!important}
+.pest{display:flex;gap:6px;margin-bottom:10px}
+.pest button{flex:1;background:#0b120f;color:var(--dim);border:1px solid var(--line);padding:9px 6px;font-size:13px;min-height:0}
+.pest button.on{background:var(--mora);color:#fff;border-color:var(--mora)}
+.pest button .pt{font-size:10px;opacity:.75;display:block}
+.combo{display:inline-flex;align-items:center;gap:7px;background:#2a2342;border:1px solid #4a3a8f;color:#cdbcff;
+border-radius:99px;padding:5px 13px;font-size:12px;font-weight:700;letter-spacing:.3px;margin-bottom:11px}
+.combo b{color:#fff}
+.falta{background:#3b2222;border-color:#6b3030;color:#e59b9b}
+.cuenta{font-size:12px;color:var(--dim);margin-top:6px;display:flex;justify-content:space-between;gap:10px}
+.cuenta b{font-variant-numeric:tabular-nums}
+.cuenta.ojo{color:var(--ambar)} .cuenta.mal{color:var(--rojo);font-weight:700}
+@media (pointer: coarse){        /* cualquier pantalla tactil, aunque sea ancha */
+  button{padding:16px 14px;min-height:50px}
+  button kbd{display:none}
+  .pest button{padding:11px 4px;min-height:0}
+}
+@media (max-width:620px){
+  body{padding:9px} .card{padding:13px} .tel{font-size:23px}
+  button{padding:16px 12px;flex:1;min-width:46%}
+  .pest{gap:4px}
+  .pest button{min-width:0;padding:10px 2px;font-size:12px;line-height:1.25}
+  .pest button .pt{display:none} button.ok,button.b1{min-width:100%}
+  button kbd{display:none} .soloPC{display:none} .nums{gap:12px;font-size:12px}
+  textarea{min-height:110px}
+}
+</style></head><body><div class="wrap">
+
+<div class="card" id="setup">
+  <h1>Envíos · <span>Artes Culinarias</span></h1>
+  <div class="sub" style="margin-bottom:14px">Primera vez en este aparato. Después ya no lo vuelve a pedir.</div>
+  <label>¿Quién va a usar este aparato?</label>
+  <input id="sQuien" placeholder="Fanny, Secretaria 1, Secretaria 2...">
+  <div style="height:11px"></div>
+  <label>PIN</label>
+  <input id="sPin" placeholder="El PIN que te dio Sebas" autocomplete="off">
+  <div style="height:14px"></div>
+  <button class="b1" id="bConectar">Entrar</button>
+  <div class="ayuda" style="margin-top:10px">
+    <a id="verAvanzado" style="color:var(--azul);cursor:pointer;text-decoration:underline">Cambiar la dirección del servidor</a>
+  </div>
+  <div id="avanzado" class="oculto" style="margin-top:12px">
+    <label>Dirección del Apps Script</label>
+    <input id="sUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="ayuda">Solo si Sebas vuelve a publicar el programa con otra dirección.</div>
+  </div>
+</div>
+
+<div id="app" class="oculto">
+
+  <div class="card">
+    <h1>Envíos · <span id="hQuien"></span></h1>
+    <div class="sub">Artes Culinarias — Manta y Portoviejo</div>
+    <div class="barra"><i id="bar"></i></div>
+    <div class="nums">
+      <div>enviados <b id="nEnv">—</b></div>
+      <div>faltan <b id="nFal">—</b></div>
+      <div>hoy <b id="nHoy">—</b></div>
+      <div>descartados <b id="nNun">—</b></div>
+    </div>
+    <table class="tabla" id="tabla"></table>
+    <div class="mini" style="margin-top:10px"><a id="refrescar">Actualizar el tablero</a> · <a id="salir">Cambiar de usuario</a></div>
+  </div>
+
+  <div class="card">
+    <label>Los tres mensajes <span style="text-transform:none;letter-spacing:0;color:var(--verde)">· los ven las tres</span></label>
+    <div class="pest" id="pest">
+      <button data-i="0" class="on">Mensaje 1<span class="pt">pedir permiso</span></button>
+      <button data-i="1">Mensaje 2<span class="pt">la promoción</span></button>
+      <button data-i="2">Mensaje 3<span class="pt">retomar el hilo</span></button>
+    </div>
+    <textarea id="msg" placeholder="Pega aquí el mensaje..."></textarea>
+    <div class="cuenta" id="cuenta"><span id="cLetras">0 caracteres</span><span id="cAviso"></span></div>
+    <div class="hr"></div>
+    <label>La foto del mensaje <span id="lblFoto" style="text-transform:none;letter-spacing:0;color:var(--mora)">1</span></label>
+    <div class="drop" id="drop">Arrastra aquí la foto o el video, o haz clic para elegirlo</div>
+    <div class="ayuda" id="ayudaMedia">La foto se puede copiar al portapapeles. El video hay que arrastrarlo desde la carpeta.</div>
+    <div class="fila" style="margin-top:12px">
+      <button class="b2" id="bGuardarMsg">Guardar los tres para todas</button>
+      <button class="gh" id="bTraerMsg">Traer los últimos</button>
+    </div>
+    <div class="ayuda">Puedes usar <code>{ciudad}</code> y <code>{saludo}</code>, que se reemplazan con los datos de cada persona. En WhatsApp: <code>*negrita*</code> · <code>_cursiva_</code></div>
+    <div class="hr"></div>
+    <label>Qué combinación usar</label>
+    <select id="rota">
+      <option value="auto">Automático — rota 1, 2, 3 sola</option>
+      <option value="0">Siempre Mensaje 1 + Foto 1</option>
+      <option value="1">Siempre Mensaje 2 + Foto 2</option>
+      <option value="2">Siempre Mensaje 3 + Foto 3</option>
+    </select>
+    <div class="ayuda">Para las tandas del plan, fija la combinación al empezar cada una.</div>
+    <div class="hr"></div>
+    <label>Filtrar</label>
+    <select id="filtro">
+      <option value="">Todos — los más recientes primero</option>
+      <option value="2026">Solo 2026</option>
+      <option value="2025">Solo 2025</option>
+      <option value="viejos">2024 y anteriores</option>
+      <option value="MANTA">Solo los que dijeron Manta</option>
+      <option value="PORTOVIEJO">Solo los que dijeron Portoviejo</option>
+    </select>
+  </div>
+
+  <div id="zona"></div>
+
+  <div class="card mini soloPC">
+    Atajos: <b>1</b> copiar foto · <b>2</b> copiar texto · <b>3</b> abrir chat · <b>Enter</b> enviado · <b>S</b> saltar
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const CEL = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const URL_POR_DEFECTO = "https://script.google.com/macros/s/AKfycbyV2iPXO09YrQ1Ygiw_nsir_x_3If9xa7tPoawS9rsaWCxaytJ9bko3J_pPbcmEY5jl/exec";
+let cfg = JSON.parse(localStorage.getItem("ac_cfg") || "null");
+let lead = null, ocupado = false;
+const TEXTOS = ["","",""];                 // los tres mensajes
+const SUCIOS = [false,false,false];        // cuáles tocó ESTA persona
+const MEDIOS = [null,null,null];           // las tres fotos (o videos)
+const TIPOS  = [null,null,null];
+let pestaña = 0;                           // cuál se está editando
+
+/** Qué combinación le toca a este contacto. */
+function comboDe(d){
+  const r = $("rota").value;
+  if (r !== "auto") return parseInt(r,10);
+  // por la fila del contacto: así el mismo contacto da siempre la misma
+  // combinación en cualquier aparato, y el mensaje y la foto siempre casan
+  return ((parseInt(d && d.f, 10) || 0) % 3);
+}
+
+function toast(t, mal){ const e=$("toast"); e.textContent=t;
+  e.className="toast v"+(mal?" mal":""); clearTimeout(e._t);
+  e._t=setTimeout(()=>e.className="toast", mal?2600:1400); }
+
+async function api(accion, extra){
+  const cuerpo = Object.assign({accion, pin: cfg.pin, quien: cfg.quien}, extra||{});
+  let r;
+  try {
+    r = await fetch(cfg.url, { method:"POST", redirect:"follow",
+      headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(cuerpo) });
+  } catch(e){ throw new Error("sin conexión — revisa el internet"); }
+  const txt = await r.text();
+  let j; try { j = JSON.parse(txt); } catch(e){
+    throw new Error(r.status>=500 ? "Google no respondió, intenta de nuevo" : "respuesta rara del servidor"); }
+  if (!j.ok) throw new Error(j.error || "error");
+  return j;
+}
+
+$("verAvanzado").onclick = () => {
+  $("avanzado").classList.toggle("oculto");
+  if(!$("sUrl").value) $("sUrl").value = URL_POR_DEFECTO;
+};
+$("bConectar").onclick = async () => {
+  const quien=$("sQuien").value.trim(), pin=$("sPin").value.trim();
+  const url=($("sUrl").value.trim() || URL_POR_DEFECTO);
+  if(!quien) return toast("Falta tu nombre", true);
+  if(!pin)   return toast("Falta el PIN", true);
+  if(!/\/exec$/.test(url)) return toast("La dirección debe terminar en /exec", true);
+  cfg={quien,url,pin};
+  $("bConectar").disabled=true;
+  try { const p=await api("ping"); toast("Listo · "+Number(p.filas).toLocaleString("es")+" números");
+    localStorage.setItem("ac_cfg", JSON.stringify(cfg)); arrancar();
+  } catch(e){ toast("No pude conectar: "+e.message, true); cfg=null; }
+  $("bConectar").disabled=false;
+};
+$("salir").onclick = () => { localStorage.removeItem("ac_cfg"); location.reload(); };
+
+function arrancar(){
+  $("setup").classList.add("oculto"); $("app").classList.remove("oculto");
+  $("hQuien").textContent = cfg.quien;
+  if (CEL){ document.querySelectorAll(".soloPC").forEach(e=>e.classList.add("oculto"));
+    $("ayudaMedia").textContent="En el celular la foto se adjunta desde la galería, dentro de WhatsApp."; }
+  cargarMedios();
+  traerMsg().then(()=>{ $("lblFoto").textContent="1"; panel(); pedir(); });
+  setInterval(() => {
+    panel();
+    // y los mensajes: si Sebas cambia uno, a las demás les llega solo.
+    // traerMsg respeta lo que cada una esté escribiendo sin guardar.
+    traerMsg().then(() => { pinta(); revisarLargo(); });
+  }, 120000);
+}
+
+/** Trae los del servidor SIN pisar lo que esta persona está escribiendo. */
+async function traerMsg(forzar){
+  try{ const r=await api("verMsg");
+    if(r.textos) for(let i=0;i<3;i++){
+      if(!forzar && SUCIOS[i]) continue;      // lo suyo sin guardar, no se toca
+      TEXTOS[i]=r.textos[i]||"";
+    }
+    if(forzar || !SUCIOS[pestaña]) $("msg").value=TEXTOS[pestaña];
+  }catch(e){}
+}
+$("bTraerMsg").onclick = async () => { await traerMsg(true); pinta(); revisarLargo(); toast("Mensajes actualizados"); };
+$("bGuardarMsg").onclick = async () => {
+  TEXTOS[pestaña]=$("msg").value;
+  const cambios={}; let n=0;
+  for(let i=0;i<3;i++) if(SUCIOS[i]){ cambios[i]=TEXTOS[i]; n++; }
+  if(!n) return toast("No cambiaste ningún mensaje");
+  try{
+    await api("ponerMsg",{cambios});
+    for(let i=0;i<3;i++) SUCIOS[i]=false;
+    await traerMsg();                       // y de paso traer lo que cambiaron las otras
+    pinta(); revisarLargo();
+    toast(n===1 ? "Mensaje guardado para las tres" : "Guardados "+n+" mensajes para las tres");
+  }catch(e){ toast(e.message, true); } };
+$("msg").addEventListener("input", ()=>{
+  TEXTOS[pestaña]=$("msg").value; SUCIOS[pestaña]=true; pinta(); revisarLargo(); });
+
+// cambiar de pestaña: guarda lo escrito y muestra la otra
+document.querySelectorAll("#pest button").forEach(b=>{
+  b.onclick = () => {
+    TEXTOS[pestaña] = $("msg").value;
+    pestaña = parseInt(b.dataset.i,10);
+    document.querySelectorAll("#pest button").forEach(x=>x.classList.toggle("on", x===b));
+    $("msg").value = TEXTOS[pestaña];
+    $("lblFoto").textContent = (pestaña+1);
+    verMedio();
+    pinta(); revisarLargo();
+  };
+});
+$("rota").onchange = () => { pinta(); revisarLargo(); };
+
+async function panel(){
+  try{
+    const p = await api("panel");
+    $("nEnv").textContent=(p.enviados||0).toLocaleString("es");
+    $("nFal").textContent=(p.pendientes||0).toLocaleString("es");
+    $("nHoy").textContent=(p.hoy||0).toLocaleString("es");
+    $("nNun").textContent=(p.nunca||0).toLocaleString("es");
+    $("bar").style.width = p.total ? (100*(p.enviados+p.nunca)/p.total).toFixed(1)+"%" : "0%";
+    const nombres = Object.keys(p.por||{}).sort((a,b)=>p.por[b]-p.por[a]);
+    $("tabla").innerHTML = nombres.length
+      ? "<tr><td colspan=2 style='color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.6px'>Enviados por persona · hoy</td></tr>"
+        + nombres.map(n=>`<tr><td>${esc(n)}</td><td>${p.por[n].toLocaleString("es")} · ${(p.porHoy&&p.porHoy[n])||0}</td></tr>`).join("")
+      : "";
+  }catch(e){}
+}
+$("refrescar").onclick = panel;
+
+const esc = s => String(s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// WhatsApp corta los mensajes largos sin avisar. Aviso a los 900 caracteres
+// y si el enlace pasa de 2.000 no lo uso: mejor copiar y pegar que mandar algo cortado.
+const TOPE_LETRAS = 900, TOPE_ENLACE = 2000;
+function largoEnlace(d){
+  if(!d) return 0;
+  return ("https://wa.me/"+d.t+"?text="+encodeURIComponent(textoPara(d))).length;
+}
+function textoCrudo(d){ return TEXTOS[d ? comboDe(d) : pestaña] || ""; }
+function revisarLargo(){
+  const n = $("msg").value.length;
+  void 0;
+  const url = lead ? largoEnlace(lead) : 0;
+  const c = $("cuenta");
+  $("cLetras").innerHTML = "<b>"+n.toLocaleString("es")+"</b> caracteres" +
+    (url ? " · enlace de <b>"+url.toLocaleString("es")+"</b>" : "");
+  if (url > TOPE_ENLACE){
+    c.className="cuenta mal";
+    $("cAviso").textContent="Demasiado largo para el enlace — usa Copiar texto";
+  } else if (n > TOPE_LETRAS){
+    c.className="cuenta ojo";
+    $("cAviso").textContent="WhatsApp puede cortar mensajes de más de 900";
+  } else { c.className="cuenta"; $("cAviso").textContent=""; }
+  return url;
+}
+
+function textoPara(d){
+  if(!d) return "";
+  const ciudad=(d.c==="MANTA"||d.c==="PORTOVIEJO") ? d.c.charAt(0)+d.c.slice(1).toLowerCase() : "Manta y Portoviejo";
+  const h=new Date().getHours();
+  const saludo = h<12?"Buenos días":(h<19?"Buenas tardes":"Buenas noches");
+  return textoCrudo(d).replaceAll("{ciudad}",ciudad).replaceAll("{saludo}",saludo);
+}
+
+async function pedir(){
+  if (ocupado) return; ocupado=true;
+  $("zona").innerHTML='<div class="card fin"><div class="mini">Pidiendo el siguiente...</div></div>';
+  try{
+    const r = await api("siguiente", {filtro: $("filtro").value});
+    lead = r.vacio ? null : r.lead;
+    if (r.vacio) { try{ await panel(); }catch(e){} }   // los contadores, al día
+  }catch(e){ lead=null;
+    $("zona").innerHTML=`<div class="card fin"><h2 style="color:var(--rojo)">Se cortó</h2>
+      <div class="mini" style="margin-bottom:14px">${esc(e.message)}</div>
+      <button class="b1" id="bReint" style="max-width:260px;margin:0 auto">Reintentar</button></div>`;
+    $("bReint").onclick = () => { pedir(); panel(); };
+    ocupado=false; return; }
+  ocupado=false; pinta();
+}
+
+async function marcar(estado){
+  if(!lead||ocupado) return; ocupado=true;
+  const t=lead.t;
+  let res;
+  try{ res = await api("marcar",{telefono:t, estado, fila:lead.f}); }
+  catch(e){ toast("No se pudo guardar: "+e.message, true); ocupado=false; return; }
+  if (res && res.yaEnviado){
+    // dos personas le mandaron al mismo contacto: hay que saberlo
+    toast("OJO: "+res.porQuien+" ya le había enviado a este número", true);
+    ocupado=false; pedir(); return;
+  }
+  ocupado=false;
+  try{ sumarLocal(estado); }catch(e){}   // si algo falla acá, que no frene el avance
+  pedir();
+}
+
+/** Sube los contadores en pantalla sin pedirle nada al servidor. */
+function sumarLocal(estado){
+  const sube = (id,n)=>{ const e=$(id); const v=parseInt((e.textContent||"0").replace(/\D/g,""))||0;
+    e.textContent=(v+n).toLocaleString("es"); };
+  if(estado==="enviado"){ sube("nEnv",1); sube("nHoy",1); sube("nFal",-1); }
+  if(estado==="nunca"){ sube("nNun",1); sube("nFal",-1); }
+}
+
+async function copiarTexto(callado){
+  if(!$("msg").value.trim()) return toast("Primero pega el mensaje arriba", true);
+  const t=textoPara(lead);
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a);
+    a.select(); document.execCommand("copy"); a.remove(); }
+  if(!callado) toast("Texto copiado");
+}
+async function copiarFoto(){
+  const i = lead ? comboDe(lead) : pestaña;
+  if(!MEDIOS[i]) return toast("Falta cargar la foto "+(i+1), true);
+  if(TIPOS[i]!=="image") return toast("El video hay que arrastrarlo desde la carpeta", true);
+  try{ await navigator.clipboard.write([new ClipboardItem({[MEDIOS[i].type]: MEDIOS[i]})]);
+       toast("Foto "+(i+1)+" copiada"); }
+  catch(e){ toast("El navegador no dejó copiar la foto — arrástrala desde la carpeta", true); }
+}
+
+async function abrirChat(conTexto){
+  if(!lead) return;
+  if(conTexto && !$("msg").value.trim()) return toast("Primero pega el mensaje arriba", true);
+  if(conTexto && largoEnlace(lead) > TOPE_ENLACE){
+    // antes que mandar un mensaje cortado, lo copio y abro el chat vacío
+    await copiarTexto(true);          // sin su propio aviso
+    toast("Mensaje muy largo: lo copié, pégalo en el chat", true);
+    conTexto = false;
+  }
+  const t = conTexto ? "&text="+encodeURIComponent(textoPara(lead)) : "";
+  const u = CEL ? ("https://wa.me/"+lead.t+(t?"?"+t.slice(1):""))
+                : ("https://web.whatsapp.com/send?phone="+lead.t+t);
+  window.open(u, CEL?"_blank":"wa");
+}
+
+function pinta(){
+  const z=$("zona");
+  if(!lead){
+    const pend = parseInt(($("nFal").textContent||"0").replace(/\D/g,""))||0;
+    const filtro = $("filtro").value;
+    z.innerHTML = pend > 0
+      ? `<div class="card fin"><h2 style="color:var(--ambar)">Por ahora no hay a quién</h2>
+         <div class="mini" style="margin-bottom:6px">Quedan <b>${pend.toLocaleString("es")}</b> pendientes, pero están abiertos por otra persona.</div>
+         <div class="mini" style="margin-bottom:14px">Vuelven solos en unos minutos si nadie los marca.</div>
+         <button class="b1" id="bReint2" style="max-width:260px;margin:0 auto">Buscar de nuevo</button></div>`
+      : `<div class="card fin"><h2>¡Listo!</h2>
+         <div class="mini">${filtro ? "No queda nadie en este filtro." : "Se terminó la lista completa."}</div></div>`;
+    if($("bReint2")) $("bReint2").onclick = () => { pedir(); };
+    return; }
+  const ano = lead.p ? lead.p.slice(0,4) : "sin fecha";
+  const ci = comboDe(lead);
+  const hayTexto = !!(TEXTOS[ci]||"").trim(), hayFoto = !!MEDIOS[ci];
+  const falta = (!hayTexto || !hayFoto) ? " falta" : "";
+  const queFalta = !hayTexto && !hayFoto ? "falta el texto y la foto"
+                 : (!hayTexto ? "falta el texto" : (!hayFoto ? "falta la foto" : ""));
+  z.innerHTML=`
+  <div class="card ficha">
+    <div class="combo${falta}">A este le toca <b>Mensaje ${ci+1} + Foto ${ci+1}</b>${queFalta?" — "+queFalta:""}</div>
+    <div class="tel">${esc(lead.n)}</div>
+    <div class="meta"><span class="tag ano">${esc(ano)}</span>${lead.c?`<span class="tag ciu">${esc(lead.c)}</span>`:""}</div>
+    ${lead.u?`<div class="dijo">Lo último en ese chat: ${esc(lead.u)}</div>`:""}
+    <label>Lo que se va a pegar</label>
+    <div class="previo">${esc(textoPara(lead))||'<span style="color:#e05252">Todavía no pegas el mensaje arriba</span>'}</div>
+    <div class="fila" style="margin-bottom:10px">
+      <button class="b1" id="bChatTxt"><kbd>3</kbd> Abrir chat CON el mensaje puesto</button>
+    </div>
+    <div class="fila" style="margin-bottom:10px">
+      ${MEDIOS[ci]&&TIPOS[ci]==="image"?'<button class="b2" id="bFoto"><kbd>1</kbd> Copiar foto '+(ci+1)+'</button>':""}
+      <button class="gh" id="bTxt"><kbd>2</kbd> Copiar solo el texto</button>
+      <button class="gh" id="bChat">Abrir chat vacío</button>
+    </div>
+    <div class="fila">
+      <button class="ok" id="bOk"><kbd>Enter</kbd> Enviado — siguiente</button>
+      <button class="gh" id="bSal"><kbd>S</kbd> Saltar</button>
+      <button class="no" id="bNun">No enviar nunca</button>
+    </div>
+  </div>`;
+  if($("bFoto")) $("bFoto").onclick=copiarFoto;
+  $("bTxt").onclick=()=>copiarTexto();
+  $("bChatTxt").onclick=()=>abrirChat(true);
+  $("bChat").onclick=()=>abrirChat(false);
+  $("bOk").onclick=()=>marcar("enviado");
+  $("bSal").onclick=()=>marcar("saltado");
+  $("bNun").onclick=()=>{ if(confirm("¿Descartar a "+lead.n+" para siempre?")) marcar("nunca"); };
+  revisarLargo();
+}
+
+document.addEventListener("keydown", e=>{
+  if(["TEXTAREA","INPUT","SELECT"].includes(e.target.tagName)) return;
+  if(!lead) return;
+  if(e.key==="1") copiarFoto();
+  if(e.key==="2") copiarTexto();
+  if(e.key==="3") abrirChat(true);
+  if(e.key==="Enter") marcar("enviado");
+  if(e.key==="s"||e.key==="S") marcar("saltado");
+});
+
+$("filtro").onchange = () => { if(lead) api("marcar",{telefono:lead.t,estado:"saltado",fila:lead.f}).catch(()=>{}); pedir(); };
+
+const drop=$("drop");
+drop.onclick=e=>{ if(e.target.tagName!=="INPUT") $("file").click(); };
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};
+drop.ondragleave=()=>drop.classList.remove("on");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");if(e.dataTransfer.files[0])cargar(e.dataTransfer.files[0])};
+
+/** El campo de archivo vive dentro de la caja, así que hay que reponerlo
+ *  cada vez que se redibuja: si no, la foto no se puede cambiar con un clic. */
+function ponerCampo(){
+  const i=document.createElement("input");
+  i.type="file"; i.id="file"; i.accept="image/*,video/*"; i.hidden=true;
+  i.onchange=e=>{ if(e.target.files[0]) cargar(e.target.files[0]); };
+  drop.appendChild(i);
+}
+ponerCampo();
+
+function cargar(f){
+  const i = pestaña;
+  TIPOS[i] = f.type.startsWith("video") ? "video" : "image";
+  MEDIOS[i] = f;
+  if(TIPOS[i]==="image" && f.type!=="image/png"){
+    // Chrome solo admite PNG en el portapapeles: un JPG hay que convertirlo
+    const u=URL.createObjectURL(f), im=new Image();
+    im.onload=()=>{ const c=document.createElement("canvas");
+      c.width=im.naturalWidth; c.height=im.naturalHeight;
+      c.getContext("2d").drawImage(im,0,0);
+      c.toBlob(bl=>{ if(bl){ MEDIOS[i]=bl; guardarMedio(i,bl,"image",f.name); } },"image/png"); };
+    im.src=u;
+  } else {
+    guardarMedio(i, f, TIPOS[i], f.name);
+  }
+  NOMBRES[i]=f.name;
+  verMedio(); pinta();
+}
+
+const NOMBRES=["","",""];
+function verMedio(){
+  const i = pestaña, m = MEDIOS[i];
+  if(!m){
+    drop.innerHTML='Arrastra aquí la foto o el video, o haz clic para elegirlo';
+    $("ayudaMedia").textContent = CEL
+      ? "En el celular la foto se adjunta desde la galería, dentro de WhatsApp."
+      : "La foto se puede copiar al portapapeles. El video hay que arrastrarlo desde la carpeta.";
+  } else if(TIPOS[i]==="image"){
+    drop.innerHTML='<b>'+esc(NOMBRES[i]||("foto "+(i+1)))+'</b><img src="'+URL.createObjectURL(m)+'">'+
+      '<div class="ayuda" style="margin-top:6px">Haz clic o arrastra otra para cambiarla</div>';
+    $("ayudaMedia").textContent = CEL
+      ? "En el celular la foto se adjunta desde la galería, dentro de WhatsApp."
+      : "Usa «Copiar foto», pégala en el chat con Ctrl+V, y después pega el texto como pie de foto.";
+  } else {
+    drop.innerHTML='<b>'+esc(NOMBRES[i]||("video "+(i+1)))+'</b><br>video cargado'+
+      '<div class="ayuda" style="margin-top:6px">Haz clic o arrastra otro para cambiarlo</div>';
+    $("ayudaMedia").textContent="El video no se puede copiar al portapapeles: arrástralo al chat desde su carpeta.";
+  }
+  ponerCampo();          // SIEMPRE: el innerHTML se lo acaba de llevar
+}
+
+// --- las fotos se guardan en el navegador, para no arrastrarlas cada mañana ---
+let BD=null;
+function abrirBD(){
+  return new Promise(res=>{
+    if(BD) return res(BD);
+    const r=indexedDB.open("ac_medios",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("m");
+    r.onsuccess=()=>{ BD=r.result; res(BD); };
+    r.onerror=()=>res(null);
+  });
+}
+async function guardarMedio(i,blob,tipo,nombre){
+  try{ const bd=await abrirBD(); if(!bd) return;
+    bd.transaction("m","readwrite").objectStore("m").put({blob,tipo,nombre},"f"+i);
+  }catch(e){}
+}
+async function cargarMedios(){
+  try{
+    const bd=await abrirBD(); if(!bd) return;
+    for(let i=0;i<3;i++){
+      await new Promise(res=>{
+        const q=bd.transaction("m","readonly").objectStore("m").get("f"+i);
+        q.onsuccess=()=>{ const v=q.result;
+          if(v && v.blob){ MEDIOS[i]=v.blob; TIPOS[i]=v.tipo; NOMBRES[i]=v.nombre||""; }
+          res(); };
+        q.onerror=()=>res();
+      });
+    }
+    verMedio(); pinta();
+  }catch(e){}
+}
+
+if (cfg && cfg.url) arrancar();
+</script></body></html>
