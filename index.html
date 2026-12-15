@@ -20,6 +20,8 @@ h1{font-size:17px;font-weight:700} h1 span{color:var(--verde)}
 .nums{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
 .nums b{color:var(--tx);font-size:16px;font-variant-numeric:tabular-nums}
 label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:6px;font-weight:600}
+label.opWA{display:inline-block;text-transform:none;letter-spacing:0;color:inherit;font-weight:400;font-size:inherit;margin:0 0 0 14px;cursor:pointer}
+label.opWA input[type=radio]{width:auto;display:inline-block;padding:0;margin:0 5px 0 0;vertical-align:middle;accent-color:var(--mora)}
 textarea,input{width:100%;background:#0b120f;color:var(--tx);border:1px solid var(--line);
 border-radius:8px;padding:11px;font:14px/1.55 inherit}
 textarea{min-height:140px;resize:vertical}
@@ -158,6 +160,12 @@ border-radius:99px;padding:5px 13px;font-size:12px;font-weight:700;letter-spacin
   <div id="zona"></div>
 
   <div class="card mini soloPC">
+    <div style="margin-bottom:8px">
+      Abrir WhatsApp en:
+      <label class="opWA"><input type="radio" name="modoWA" id="modoApp" value="app" checked> la app instalada <b>(rápido)</b></label>
+      <label class="opWA"><input type="radio" name="modoWA" id="modoWeb" value="web"> WhatsApp Web</label>
+    </div>
+    <div id="avisoModo" style="opacity:.75;margin-bottom:8px"></div>
     Atajos: <b>1</b> copiar foto · <b>2</b> copiar texto · <b>3</b> abrir chat · <b>Enter</b> enviado · <b>S</b> saltar
   </div>
 </div>
@@ -169,6 +177,7 @@ const $ = id => document.getElementById(id);
 const CEL = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const URL_POR_DEFECTO = "https://script.google.com/macros/s/AKfycbyV2iPXO09YrQ1Ygiw_nsir_x_3If9xa7tPoawS9rsaWCxaytJ9bko3J_pPbcmEY5jl/exec";
 let cfg = JSON.parse(localStorage.getItem("ac_cfg") || "null");
+let MODO_WA = localStorage.getItem("ac_modo_wa") || "app";   // "app" = WhatsApp de escritorio
 let lead = null, ocupado = false;
 const TEXTOS = ["","",""];                 // los tres mensajes
 const SUCIOS = [false,false,false];        // cuáles tocó ESTA persona
@@ -221,12 +230,15 @@ $("bConectar").onclick = async () => {
   $("bConectar").disabled=false;
 };
 $("salir").onclick = () => { localStorage.removeItem("ac_cfg"); location.reload(); };
+if ($("modoApp")) $("modoApp").onchange = () => ponerModo("app");
+if ($("modoWeb")) $("modoWeb").onchange = () => ponerModo("web");
 
 function arrancar(){
   $("setup").classList.add("oculto"); $("app").classList.remove("oculto");
   $("hQuien").textContent = cfg.quien;
   if (CEL){ document.querySelectorAll(".soloPC").forEach(e=>e.classList.add("oculto"));
     $("ayudaMedia").textContent="En el celular la foto se adjunta desde la galería, dentro de WhatsApp."; }
+  else { ponerModo(MODO_WA); }
   cargarMedios();
   traerMsg().then(()=>{ $("lblFoto").textContent="1"; panel(); pedir(); });
   setInterval(() => {
@@ -396,9 +408,36 @@ async function abrirChat(conTexto){
     conTexto = false;
   }
   const t = conTexto ? "&text="+encodeURIComponent(textoPara(lead)) : "";
-  const u = CEL ? ("https://wa.me/"+lead.t+(t?"?"+t.slice(1):""))
-                : ("https://web.whatsapp.com/send?phone="+lead.t+t);
-  window.open(u, CEL?"_blank":"wa");
+  if (CEL){
+    window.open("https://wa.me/"+lead.t+(t?"?"+t.slice(1):""), "_blank");
+  } else if (MODO_WA === "app"){
+    // La app de escritorio ya está abierta: solo salta al chat. No recarga nada.
+    abrirProtocolo("whatsapp://send?phone="+lead.t+t);
+  } else {
+    window.open("https://web.whatsapp.com/send?phone="+lead.t+t, "wa");
+  }
+}
+
+/** Guarda y aplica la forma de abrir WhatsApp en la PC. */
+function ponerModo(m){
+  MODO_WA = (m === "web") ? "web" : "app";
+  localStorage.setItem("ac_modo_wa", MODO_WA);
+  const rApp = $("modoApp"), rWeb = $("modoWeb");
+  if (rApp) rApp.checked = (MODO_WA === "app");
+  if (rWeb) rWeb.checked = (MODO_WA === "web");
+  const av = $("avisoModo");
+  if (av) av.textContent = (MODO_WA === "app")
+    ? "Abre el WhatsApp instalado en la PC. Tenlo abierto y con la sesión iniciada. La primera vez Chrome pregunta si puede abrirlo: marca «Permitir siempre»."
+    : "Abre WhatsApp Web en una pestaña. Es más lento porque recarga cada vez.";
+}
+
+/** Abre un enlace de protocolo (whatsapp://) sin dejar pestaña en blanco. */
+function abrirProtocolo(u){
+  const a = document.createElement("a");
+  a.href = u; a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { try{ a.remove(); }catch(e){} }, 2000);
 }
 
 function pinta(){
